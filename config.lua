@@ -414,6 +414,10 @@ Config.Theft = {
         -- The tracker can also be killed later, on the move, at a dead zone
         -- placed in the builder. Off means it is now or never.
         deadZonesAllowed = true,
+        -- A car with its tracker still in cannot be sold (buyer, fence or chop
+        -- shop) or put in a lockup until the tracker is pulled or wiped.
+        removeBeforeSale   = true,
+        removeBeforeLockup = true,
 
         -- Killing a tracker is not a skill check. It is a handshake with the
         -- ECU: the unit dumps its address space, you enter the addresses it

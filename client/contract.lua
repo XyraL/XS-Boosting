@@ -66,8 +66,16 @@ local function carAt(coords, radius)
     return #(GetEntityCoords(vehicle) - coords) <= (radius or 12.0)
 end
 
+local function trackerBlocks(job, what)
+    if not (job and job.fitted and job.fitted.tracker and job.tracker and job.tracker.alive) then return false end
+    local settings = Config.Theft.tracker or {}
+    if what == 'sale' then return settings.removeBeforeSale ~= false end
+    return settings.removeBeforeLockup ~= false
+end
+
 function Contract.Deliver(route)
     if busy then return end
+    if trackerBlocks(Boost.job, 'sale') then return Boost.Notify('Pull the tracker first.', 'error') end
     Contract.SetBusy(true)
 
     local label = route == 'buyer' and 'Handing it over'
@@ -301,6 +309,7 @@ end
 
 function Contract.Stash()
     if busy then return end
+    if trackerBlocks(Boost.job, 'lockup') then return Boost.Notify('Pull the tracker first.', 'error') end
     Contract.SetBusy(true)
 
     local done = lib.progressBar({
@@ -379,6 +388,7 @@ end
 
 function Contract.Keep()
     if busy then return end
+    if trackerBlocks(Boost.job, 'lockup') then return Boost.Notify('Pull the tracker first.', 'error') end
 
     local keep = Config.Disposal.lockup.keep
 

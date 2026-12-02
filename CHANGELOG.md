@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- The tracker has to come out before you sell the car
+- Same for parking or keeping it at a lockup
+- Both can be turned off in config
+
+Replace everything except your config.lua. No SQL to run. To turn it off, add `removeBeforeSale = false` or `removeBeforeLockup = false` to `Config.Theft.tracker`.
+
 ## 1.0.1
 
 - Fixed the builder showing a black screen when placing something

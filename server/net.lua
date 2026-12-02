@@ -3,6 +3,13 @@
 -- is enforced, and anything that happens at a place is distance-checked
 -- against the server's own copy of that place.
 
+local function trackerBlocks(job, what)
+    if not (job and job.fitted and job.fitted.tracker and job.tracker and job.tracker.alive) then return false end
+    local settings = Config.Theft.tracker or {}
+    if what == 'sale' then return settings.removeBeforeSale ~= false end
+    return settings.removeBeforeLockup ~= false
+end
+
 local function jobOf(src)
     local job = Jobs.Get(src)
     if not job or job.finished then return nil end
@@ -444,6 +451,7 @@ lib.callback.register('XS-Boosting:stash', function(src)
     local job = jobOf(src)
     if not job then return false, 'Nothing to park.' end
     if job.holder ~= src then return false, 'Only the person holding it can park it.' end
+    if trackerBlocks(job, 'lockup') then return false, 'Pull the tracker first.' end
 
     local place = Store.Nearest('lockup', GetEntityCoords(GetPlayerPed(src)))
     if not place or not nearCoords(src, place.coords, place.radius) then
@@ -468,6 +476,7 @@ lib.callback.register('XS-Boosting:keep', function(src)
     local job = jobOf(src)
     if not job then return false, 'Nothing to keep.' end
     if job.holder ~= src then return false, 'Only the person holding it can do that.' end
+    if trackerBlocks(job, 'lockup') then return false, 'Pull the tracker first.' end
 
     local place = Store.Nearest('lockup', GetEntityCoords(GetPlayerPed(src)))
     if not place or not nearCoords(src, place.coords, place.radius) then
@@ -484,6 +493,7 @@ lib.callback.register('XS-Boosting:deliver', function(src, route)
     if not job or job.heist then return false, 'Nothing to hand over.' end
     if job.stage ~= 'transit' then return false, 'Start it first.' end
     if not Crew.Has(job, src) then return false, 'Not your job.' end
+    if trackerBlocks(job, 'sale') then return false, 'Pull the tracker first.' end
 
     route = (route == 'chop' or route == 'fence' or route == 'buyer') and route or 'buyer'
 
