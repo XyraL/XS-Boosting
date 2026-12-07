@@ -14,18 +14,28 @@ local CANDIDATES = {
     'origen_police',
 }
 
-do
+function Dispatch.Detect()
     local forced = Config.Bridges and Config.Bridges.dispatch or 'auto'
     if forced == 'none' then
         Dispatch.name = nil
     elseif forced ~= 'auto' then
         Dispatch.name = forced
     else
+        Dispatch.name = nil
         for _, resource in ipairs(CANDIDATES) do
             if GetResourceState(resource) == 'started' then Dispatch.name = resource break end
         end
     end
+    return Dispatch.name
 end
+
+Dispatch.Detect()
+
+AddEventHandler('onResourceStart', function(resource)
+    for _, candidate in ipairs(CANDIDATES) do
+        if candidate == resource then Dispatch.Detect() return end
+    end
+end)
 
 if IS_SERVER then
     function Dispatch.Alert(payload)
